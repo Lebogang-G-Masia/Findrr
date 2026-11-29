@@ -13,7 +13,7 @@
 | Current phase | Milestone 2, Iteration 7 (US-025 ATS job-board discovery) |
 | Current iteration | Milestone 2, Iteration 7 |
 | Current branch | feature/us-025-ats-discovery |
-| Open PR | see "Awaiting merge or approval" |
+| Open PR | #55 (awaiting your review) |
 | Latest release | None |
 
 ## Current task
@@ -22,7 +22,7 @@ Iteration 7: US-025 implemented on `feature/us-025-ats-discovery`. Discovery rea
 
 ## Awaiting merge or approval
 
-- Awaiting merge: PR for `feature/us-025-ats-discovery` (US-025). User review: it changes scraping-compliance controls (robots.txt handling, one documented robots exception for `data.commoncrawl.org`, rate-limit behaviour) and the availability-evidence rule.
+- Awaiting merge: PR #55 (US-025). User review: it changes scraping-compliance controls (robots.txt handling, one documented robots exception for `data.commoncrawl.org`, rate-limit behaviour) and the availability-evidence rule.
 
 ## Next step
 
@@ -30,7 +30,7 @@ Iteration 7: US-025 implemented on `feature/us-025-ats-discovery`. Discovery rea
 2. US-014 company research, extractive (D-005).
 3. ML-003 dataset spec and notebook 03 rewrite with template-composed targets (D-006); user review before any Kaggle run.
 4. ML-001 quality finding: skills can pull results off-topic ("Software Developer" + "Python, SQL, Git" → postal clerks). Investigate the training data (how O*NET skills are sampled per occupation) and propose a fix; it needs your approval before retraining.
-5. After the US-025 PR merges: build the registry on your machine (`findrr boards refresh`, then `findrr boards verify`; Greenhouse takes about 75 minutes at the provisional 1 request a second, and Workable needs several runs because it rate-limits). `/close-iteration` for Iteration 7.
+5. User reviews and merges PR #55. After it merges: build the registry on your machine (`findrr boards refresh`, then `findrr boards verify`; Greenhouse takes about 75 minutes at the provisional 1 request a second, and Workable needs several runs because it rate-limits). `/close-iteration` for Iteration 7.
 
 ## Blockers
 

@@ -1,4 +1,4 @@
-"""Regression tests for execution and invariant fixes (search bounds, CAPTCHA halt, migration)."""
+"""Regression tests for execution and invariant fixes (search bounds, migration)."""
 
 import sqlite3
 from unittest.mock import MagicMock
@@ -14,7 +14,6 @@ from findrr.models.posting import DiscoveryMetrics
 from findrr.models.profile import UserProfile
 from findrr.models.search_config import RemotePreference, SearchConfiguration
 from findrr.models.title import GeneralizedTitle
-from findrr.search.engine import JobDiscoveryEngine
 from findrr.services.posting_service import PostingService
 
 
@@ -60,25 +59,6 @@ def test_title_override_keeps_profile_preferences(tmp_path):
     assert kwargs["title"] == "BI Developer"
     assert kwargs["remote_preference"] == "HYBRID"
     assert kwargs["max_results"] == 4
-
-
-def test_unresolved_captcha_halts_without_scraping(tmp_path, monkeypatch):
-    driver = MagicMock()
-    driver.current_url = "https://www.google.com/sorry/index?continue=x"
-    driver.title = "Sorry..."
-    driver.page_source = '<a href="https://support.google.com/x">help</a>'
-    engine = JobDiscoveryEngine(
-        driver_factory=lambda headless: driver,
-        prompt_hook=lambda msg: (_ for _ in ()).throw(EOFError()),
-        snapshot_dir=str(tmp_path),
-    )
-    import findrr.search.engine as eng
-
-    monkeypatch.setattr(eng, "polite_delay", lambda *a, **k: 0.0)
-    postings, metrics = engine.discover("Data Analyst")
-    assert postings == []
-    assert metrics.halted_reason and "CAPTCHA" in metrics.halted_reason
-    driver.quit.assert_called_once()
 
 
 def test_init_db_migrates_existing_postings_table(tmp_path):

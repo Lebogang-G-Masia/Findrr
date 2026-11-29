@@ -34,6 +34,12 @@ erDiagram
     SearchTerm ||--o{ JobPosting : discovers
     
     JobPosting ||--o{ ApplicationRecord : applies_to
+
+    AtsBoard {
+        string ats PK
+        string board PK
+        string status
+    }
     ApplicationRecord ||--o{ ApplicationDocument : attaches
 ```
 
@@ -141,6 +147,26 @@ CREATE TABLE app_settings (
 );
 ```
 It is created by `CREATE TABLE IF NOT EXISTS`, so existing databases gain it automatically. A stale `active_profile_id` (pointing at a deleted profile) is ignored.
+
+### 3.5b Table: `ats_boards` (added 2026-11-29, US-025)
+The autonomous job-board registry (D-013). Each row is one employer board on one ATS, with the evidence from its last live check. It is independent of the other tables and holds no personal data.
+```sql
+CREATE TABLE ats_boards (
+    ats TEXT NOT NULL,                  -- 'greenhouse' | 'workable'
+    board TEXT NOT NULL,                -- board name on that ATS
+    status TEXT NOT NULL DEFAULT 'CANDIDATE',  -- CANDIDATE | ACTIVE | NO_LOCAL_POSTINGS | NOT_FOUND | ERROR
+    company_name TEXT,
+    source TEXT NOT NULL,               -- e.g. 'commoncrawl:CC-MAIN-2026-47'
+    first_seen_at TIMESTAMP NOT NULL,
+    last_checked_at TIMESTAMP,
+    total_postings INTEGER,
+    local_postings INTEGER,             -- South African postings at the last check
+    last_error TEXT,
+    PRIMARY KEY (ats, board)
+);
+CREATE INDEX idx_ats_boards_status ON ats_boards(status);
+```
+It is created by `CREATE TABLE IF NOT EXISTS`, so existing databases gain it automatically. Posting content is not stored here; postings the user keeps go to `job_postings`.
 
 ### 3.6 Table: `job_postings`
 Stores scraped employment opportunities. This section matches `src/findrr/db/schema.py`; it was synchronised on 2026-11-26.

@@ -4,10 +4,17 @@ from io import StringIO
 from unittest.mock import patch
 
 import pytest
+from ats_fakes import FakeAdapter, posting
 
 from findrr.cli.main import main
 from findrr.db.connection import get_connection, init_db
-from findrr.db.repository import PostingRepository, ProfileRepository, TitleRepository
+from findrr.db.repository import (
+    BoardRepository,
+    PostingRepository,
+    ProfileRepository,
+    TitleRepository,
+)
+from findrr.models.board import BoardStatus
 from findrr.models.posting import JobPosting, PostingAvailability
 from findrr.models.profile import UserProfile
 from findrr.models.title import GeneralizedTitle
@@ -88,31 +95,26 @@ def test_cli_search_run_with_mocked_engine(test_db_path):
         )
     )
 
-    fake_search_page = """
-    <html><body>
-      <a href="https://target.com/job/101">DevOps Role</a>
-    </body></html>
-    """
-    fake_job_page = """
-    <html><body>
-      <h1>DevOps Role</h1>
-      <div class="company">Target Technologies</div>
-      <div class="description">Managing Kubernetes and Linux servers.</div>
-      <a href="https://boards.greenhouse.io/target/jobs/1">Apply Direct</a>
-    </body></html>
-    """
+    boards = {
+        "target": [
+            posting(
+                "DevOps Specialist",
+                board="target",
+                company="Target Technologies",
+                location="Cape Town, South Africa",
+                pid="1",
+                description="Managing Kubernetes and Linux servers.",
+            )
+        ]
+    }
+    board_repo = BoardRepository(conn)
+    board_repo.add_candidates("greenhouse", ["target"], "test")
+    board_repo.record_check("greenhouse", "target", BoardStatus.ACTIVE, local_postings=1)
 
-    def fake_fetcher(url: str) -> str:
-        if "google.com" in url:
-            return fake_search_page
-        return fake_job_page
-
-    with patch("findrr.cli.search_cli.JobDiscoveryEngine") as mock_engine_cls:
-        from findrr.search.engine import JobDiscoveryEngine
-
-        real_engine_with_fake_fetcher = JobDiscoveryEngine(page_fetcher=fake_fetcher)
-        mock_engine_cls.return_value = real_engine_with_fake_fetcher
-
+    with patch(
+        "findrr.cli.search_cli.build_adapters",
+        return_value={"greenhouse": FakeAdapter(boards=boards)},
+    ):
         captured_out = StringIO()
         with patch("sys.stdout", captured_out):
             exit_code = main(
@@ -133,5 +135,40 @@ def test_cli_search_run_with_mocked_engine(test_db_path):
         assert exit_code == 0
         output = captured_out.getvalue()
         assert "Discovery Session Metrics" in output
-        assert "DevOps Role at Target Technologies" in output
-        assert "https://boards.greenhouse.io/target/jobs/1" in output
+        assert "DevOps Specialist at Target Technologies" in output
+        assert "https://job-boards.greenhouse.io/target/jobs/1" in output
+
+
+def test_cli_search_run_with_empty_registry_explains(test_db_path):
+    conn = get_connection(test_db_path)
+    prof = ProfileRepository(conn).save_profile(UserProfile(full_name="A B", email="a@b.co"))
+    TitleRepository(conn).save_title(
+        GeneralizedTitle(
+            profile_id=prof.id, primary_title="Analyst", rationale="r", supporting_skills=[]
+        )
+    )
+    err = StringIO()
+    with patch("sys.stderr", err), patch("sys.stdout", StringIO()):
+        code = main(["--db-path", test_db_path, "search", "run", "--profile-id", prof.id])
+    assert code == 2 and "findrr boards refresh" in err.getvalue()
+
+
+def test_cli_boards_list_and_verify(test_db_path):
+    conn = get_connection(test_db_path)
+    repo = BoardRepository(conn)
+    out = StringIO()
+    with patch("sys.stdout", out):
+        assert main(["--db-path", test_db_path, "boards", "list"]) == 0
+    assert "registry is empty" in out.getvalue()
+
+    repo.add_candidates("greenhouse", ["target"], "test")
+    adapter = FakeAdapter(boards={"target": [posting("Analyst", board="target")]})
+    with patch("findrr.cli.boards_cli.build_adapters", return_value={"greenhouse": adapter}):
+        out = StringIO()
+        with patch("sys.stdout", out):
+            assert main(["--db-path", test_db_path, "boards", "verify", "--ats", "greenhouse"]) == 0
+    assert "ACTIVE 1" in out.getvalue()
+    out = StringIO()
+    with patch("sys.stdout", out):
+        assert main(["--db-path", test_db_path, "boards", "list"]) == 0
+    assert "target" in out.getvalue() and "1 SA / 1 total" in out.getvalue()

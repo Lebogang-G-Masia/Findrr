@@ -1,4 +1,8 @@
-"""Selenium WebDriver lifecycle and politeness delay management (Module 4)."""
+"""Selenium WebDriver lifecycle and politeness delay management (Module 4).
+
+Discovery no longer uses a browser (ADR 0005). This factory remains for any future step
+that needs one, and keeps the rules: headful by default, no automation-hiding flags.
+"""
 
 import logging
 import os
@@ -71,13 +75,8 @@ class WebDriverFactory:
             if headless:
                 options.add_argument("--headless=new")
             options.add_argument("--window-size=1280,900")
-            options.add_argument("--disable-blink-features=AutomationControlled")
-            options.add_argument("--no-sandbox")
-            options.add_argument("--disable-dev-shm-usage")
-            options.add_argument(
-                "user-agent=Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
-                "(KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
-            )
+            # D-002 clean-up: no flags that hide automation, no fake user agent, and the
+            # Chrome sandbox stays on. The browser identifies as the automated Chrome it is.
 
             profile_target = (
                 user_data_dir

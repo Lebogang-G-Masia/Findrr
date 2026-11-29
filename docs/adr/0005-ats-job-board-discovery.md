@@ -37,10 +37,12 @@ Chosen option: **4, ATS job-board endpoints only**. It is the most reliable opti
   - SmartRecruiters is excluded until keyless use is confirmed.
 - **Autonomous board registry (D-013).** Findrr finds boards itself, with no input from the user:
   1. Candidate board names come from the Common Crawl URL index of the ATS hosts, refreshed when a new crawl is published. Guessing names from company names is not allowed.
+     - *Route (corrected 2026-11-29, US-025):* the index files on `data.commoncrawl.org`, read with byte-range requests. That host's robots.txt says "this disallow is for crawlers. of course you are welcome to download our data via https." The URL-index query API on `index.commoncrawl.org` is disallowed by its robots.txt and is not used. Only `collinfo.json`, which it allows, is read there.
   2. A board enters the registry only after a live call shows it responds and has postings located in South Africa.
   3. Each entry stores its ATS, board name, source crawl, date last checked and posting count, as evidence.
   4. Boards are re-checked on a schedule. Boards that stop responding, or no longer have South African postings, are dropped.
   5. Re-check intervals and request rates are configuration values marked provisional (BR-006).
+  6. A 429 from a host stops all requests to it for the rest of the run. The boards not checked keep their evidence and stay due. Workable answered 429 at one request a second on 2026-11-29 (with `Retry-After: 0`), so building its part of the registry takes several runs.
 - Measured coverage on 2026-11-29: Greenhouse had 258 South African postings across 50 of 3,455 live boards, and a Workable sample had 3. The coverage is narrow and skewed to tech, media and fintech, so broad coverage (Careerjet) will be raised again as a new decision for Milestone 4.
 - Discovery no longer uses a browser. Selenium stays headful by default wherever it is still used (for example, a posting page that needs one).
 - In every case: remove the automation-hiding flags, the hard-coded user agent and `--no-sandbox`; check robots.txt before fetching any posting page; identify the client plainly.

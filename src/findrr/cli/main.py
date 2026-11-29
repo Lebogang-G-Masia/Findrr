@@ -9,6 +9,7 @@ from typing import List, Optional
 from dotenv import load_dotenv
 
 from findrr.cli.app_cli import handle_app_cli, register_app_subparsers
+from findrr.cli.boards_cli import handle_boards_cli, register_boards_subparsers
 from findrr.cli.config_cli import display_search_config, run_search_config_prompt
 from findrr.cli.dashboard_cli import handle_dashboard_cli, register_dashboard_subparsers
 from findrr.cli.profile_cli import handle_synthesize_title, run_interactive_questionnaire
@@ -17,6 +18,7 @@ from findrr.cli.terms_cli import handle_terms_cli, register_terms_subparsers
 from findrr.db.connection import get_connection, init_db
 from findrr.db.repository import (
     ApplicationRepository,
+    BoardRepository,
     PostingRepository,
     ProfileRepository,
     SearchConfigRepository,
@@ -173,6 +175,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     # Subparser: search (Module 4)
     register_search_subparsers(subparsers)
+
+    # Subparser: boards (Module 4 job-board registry, US-025)
+    register_boards_subparsers(subparsers)
 
     # Subparser: apply (Module 5 & 6)
     register_app_subparsers(subparsers)
@@ -415,6 +420,9 @@ def _main(args: Optional[List[str]] = None) -> int:
             title_repo=title_repo,
             config_repo=config_repo,
         )
+
+    elif parsed_args.command == "boards":
+        return handle_boards_cli(args=parsed_args, board_repo=BoardRepository(conn))
 
     elif parsed_args.command == "apply":
         return handle_app_cli(

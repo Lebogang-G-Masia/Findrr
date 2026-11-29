@@ -2,17 +2,19 @@
 
 import argparse
 import sys
-from pathlib import Path
 from typing import Any, Optional
 
 from findrr.db.repository import (
+    BoardRepository,
     PostingRepository,
     ProfileRepository,
     SearchConfigRepository,
     SearchTermRepository,
     TitleRepository,
 )
-from findrr.search.engine import JobDiscoveryEngine
+from findrr.search.ats import build_adapters
+from findrr.search.engine import AtsDiscoveryEngine
+from findrr.search.http_client import PoliteHttpClient
 from findrr.services.active_profile import ProfileSelectionError, resolve_profile_id
 from findrr.services.posting_service import PostingService
 
@@ -23,7 +25,9 @@ def register_search_subparsers(subparsers: argparse._SubParsersAction) -> None:
     search_sub = search_parser.add_subparsers(dest="search_cmd", required=True)
 
     # findrr search run
-    run_parser = search_sub.add_parser("run", help="Run automated job search discovery")
+    run_parser = search_sub.add_parser(
+        "run", help="Discover postings on the verified employer job boards (ADR 0005)"
+    )
     run_parser.add_argument(
         "--profile-id", help="Profile ID to search for (defaults to active profile)"
     )
@@ -50,12 +54,6 @@ def register_search_subparsers(subparsers: argparse._SubParsersAction) -> None:
         default=False,
         help="Search only the primary title, not accepted generated search terms",
     )
-    run_parser.add_argument(
-        "--headless",
-        action="store_true",
-        default=False,
-        help="Run browser in headless mode (default: headful/visible GUI)",
-    )
 
     # findrr search list
     list_parser = search_sub.add_parser("list", help="List discovered job postings")
@@ -75,10 +73,9 @@ def handle_search_cli(
     discovery_engine: Optional[Any] = None,
 ) -> int:
     """Dispatch and execute search CLI subcommands."""
-    log_file = getattr(args, "log_file", None)
-    snapshot_dir = str(Path(log_file).parent) if log_file else None
-    engine = discovery_engine or JobDiscoveryEngine(
-        headless=getattr(args, "headless", False), snapshot_dir=snapshot_dir
+    engine = discovery_engine or AtsDiscoveryEngine(
+        board_repo=BoardRepository(posting_repo.conn),
+        adapters=build_adapters(PoliteHttpClient()),
     )
     service = PostingService(
         posting_repo=posting_repo,
@@ -153,7 +150,6 @@ def _run_search(
     halted = results[-1]["metrics"].halted_reason
     if halted:
         print(f"\n[DISCOVERY HALTED] {halted}", file=sys.stderr)
-        print("Re-run 'findrr search run' and complete the challenge in the Chrome window.")
         return 2
 
     if total_retained == 0:

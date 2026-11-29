@@ -198,10 +198,14 @@ Work items are organized hierarchically:
 
 ### Epic 4 (continued): Compliant Discovery Sources (Module 4)
 - **US-025 (ATS Job-Board Discovery):** As a job seeker, I want postings discovered from employers' own job boards through their official public endpoints so that results are current and discovery runs without CAPTCHAs (`FR-012`, `FR-013`, `FR-014`, `FR-017`, `NFR-010`, `BR-004`, `AC-004`, Must Have). Decided in D-002 (F2); ADR 0005.
-  - [ ] Greenhouse and Workable adapters behind the search-provider interface, matching postings to accepted titles.
-  - [ ] Autonomous board registry (D-013): candidates from the Common Crawl URL index; a live check before a board is admitted; stored evidence (ATS, board, source crawl, date checked, posting count); scheduled re-checks that drop dead boards; provisional, configurable rates and intervals.
-  - [ ] Driver clean-up: remove `--disable-blink-features=AutomationControlled`, the hard-coded user agent and `--no-sandbox`; robots.txt check before fetching any posting page.
-  - [ ] Remove Google Search as a discovery source.
+  - [x] Greenhouse and Workable adapters behind the search-provider interface, matching postings to accepted titles.
+  - [x] Autonomous board registry (D-013): candidates from the Common Crawl URL index; a live check before a board is admitted; stored evidence (ATS, board, source crawl, date checked, posting count); scheduled re-checks that drop dead boards; provisional, configurable rates and intervals.
+  - [x] Driver clean-up: remove `--disable-blink-features=AutomationControlled`, the hard-coded user agent and `--no-sandbox`; robots.txt check before fetching any posting page.
+  - [x] Remove Google Search as a discovery source.
+  - **Acceptance criteria (Iteration 7):**
+    - Given an empty registry, when `findrr boards refresh` runs, then candidate boards are added from Common Crawl's index files without calling any robots-disallowed URL.
+    - Given candidates, when `findrr boards verify` runs, then each checked board is stored as ACTIVE only if it had South African postings, with its counts and check time. 404 boards are dropped, and a 429 stops that ATS for the run with its remaining boards still due.
+    - Given verified boards and an accepted title, when `findrr search run` runs, then only South African postings whose titles contain every significant word of the title are returned, within 2–10, each with availability evidence. No result is fabricated.
   - **Dependencies:** `US-007`, `US-009`.
 
 ---

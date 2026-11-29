@@ -136,6 +136,23 @@ CREATE TABLE IF NOT EXISTS application_documents (
     CHECK (document_type IN ('TAILORED_CV', 'COVER_LETTER', 'COMPANY_RESEARCH'))
 );
 
+CREATE TABLE IF NOT EXISTS ats_boards (
+    ats TEXT NOT NULL,
+    board TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'CANDIDATE',
+    company_name TEXT,
+    source TEXT NOT NULL,
+    first_seen_at TIMESTAMP NOT NULL,
+    last_checked_at TIMESTAMP,
+    total_postings INTEGER,
+    local_postings INTEGER,
+    last_error TEXT,
+    PRIMARY KEY (ats, board)
+);
+
+CREATE INDEX IF NOT EXISTS idx_ats_boards_status
+ON ats_boards(status);
+
 CREATE TABLE IF NOT EXISTS app_settings (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL

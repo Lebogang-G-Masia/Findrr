@@ -12,6 +12,7 @@ from findrr.models.application import (
     ApplicationStatus,
     DocumentType,
 )
+from findrr.models.board import AtsBoard, BoardStatus
 from findrr.models.posting import JobPosting, PostingAvailability
 from findrr.models.profile import (
     ProfileCategory,
@@ -902,4 +903,104 @@ class ApplicationRepository:
             content_text=row["content_text"],
             model_version=row["model_version"],
             created_at=_parse_timestamp(row["created_at"]),
+        )
+
+
+class BoardRepository:
+    """Persistence for the ATS job-board registry (US-025, D-013)."""
+
+    def __init__(self, conn: sqlite3.Connection):
+        self.conn = conn
+
+    def add_candidates(self, ats: str, boards: List[str], source: str) -> int:
+        """Insert boards not yet in the registry as CANDIDATE. Returns how many were new."""
+        now = datetime.now(timezone.utc).isoformat()
+        with self.conn:
+            before = self.conn.total_changes
+            self.conn.executemany(
+                "INSERT OR IGNORE INTO ats_boards (ats, board, status, source, first_seen_at) "
+                "VALUES (?, ?, 'CANDIDATE', ?, ?)",
+                [(ats, b, source, now) for b in boards],
+            )
+            return self.conn.total_changes - before
+
+    def record_check(
+        self,
+        ats: str,
+        board: str,
+        status: BoardStatus,
+        company_name: Optional[str] = None,
+        total_postings: Optional[int] = None,
+        local_postings: Optional[int] = None,
+        error: Optional[str] = None,
+    ) -> None:
+        now = datetime.now(timezone.utc).isoformat()
+        with self.conn:
+            self.conn.execute(
+                "UPDATE ats_boards SET status = ?, company_name = COALESCE(?, company_name), "
+                "last_checked_at = ?, total_postings = ?, local_postings = ?, last_error = ? "
+                "WHERE ats = ? AND board = ?",
+                (
+                    status.value,
+                    company_name,
+                    now,
+                    total_postings,
+                    local_postings,
+                    error,
+                    ats,
+                    board,
+                ),
+            )
+
+    def get(self, ats: str, board: str) -> Optional[AtsBoard]:
+        row = self.conn.execute(
+            "SELECT * FROM ats_boards WHERE ats = ? AND board = ?", (ats, board)
+        ).fetchone()
+        return self._row(row) if row else None
+
+    def list_by_status(self, status: BoardStatus, ats: Optional[str] = None) -> List[AtsBoard]:
+        sql = "SELECT * FROM ats_boards WHERE status = ?"
+        params: List[Any] = [status.value]
+        if ats:
+            sql += " AND ats = ?"
+            params.append(ats)
+        sql += " ORDER BY local_postings DESC, ats, board"
+        return [self._row(r) for r in self.conn.execute(sql, params).fetchall()]
+
+    def list_due(self, older_than: datetime, ats: Optional[str] = None) -> List[AtsBoard]:
+        """Boards to check: never checked, or last checked before `older_than`. NOT_FOUND
+        boards are dropped from checking."""
+        sql = (
+            "SELECT * FROM ats_boards WHERE status != 'NOT_FOUND' "
+            "AND (last_checked_at IS NULL OR last_checked_at < ?)"
+        )
+        params: List[Any] = [older_than.isoformat()]
+        if ats:
+            sql += " AND ats = ?"
+            params.append(ats)
+        sql += " ORDER BY last_checked_at IS NOT NULL, last_checked_at, ats, board"
+        return [self._row(r) for r in self.conn.execute(sql, params).fetchall()]
+
+    def count_by_status(self) -> Dict[str, Dict[str, int]]:
+        out: Dict[str, Dict[str, int]] = {}
+        for row in self.conn.execute(
+            "SELECT ats, status, COUNT(*) AS n FROM ats_boards GROUP BY ats, status"
+        ):
+            out.setdefault(row["ats"], {})[row["status"]] = row["n"]
+        return out
+
+    def _row(self, row: sqlite3.Row) -> AtsBoard:
+        return AtsBoard(
+            ats=row["ats"],
+            board=row["board"],
+            status=BoardStatus(row["status"]),
+            company_name=row["company_name"],
+            source=row["source"],
+            first_seen_at=_parse_timestamp(row["first_seen_at"]),
+            last_checked_at=(
+                _parse_timestamp(row["last_checked_at"]) if row["last_checked_at"] else None
+            ),
+            total_postings=row["total_postings"],
+            local_postings=row["local_postings"],
+            last_error=row["last_error"],
         )

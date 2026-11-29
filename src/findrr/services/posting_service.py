@@ -5,6 +5,7 @@ import uuid
 from typing import Any, Dict, List, Optional
 
 from findrr.db.repository import (
+    BoardRepository,
     PostingRepository,
     ProfileRepository,
     SearchConfigRepository,
@@ -13,7 +14,9 @@ from findrr.db.repository import (
 )
 from findrr.models.posting import JobPosting
 from findrr.models.search_config import SearchBounds
-from findrr.search.engine import IJobDiscoveryEngine, JobDiscoveryEngine
+from findrr.search.ats import build_adapters
+from findrr.search.engine import AtsDiscoveryEngine, IJobDiscoveryEngine
+from findrr.search.http_client import PoliteHttpClient
 
 logger = logging.getLogger(__name__)
 
@@ -35,7 +38,10 @@ class PostingService:
         self.profile_repo = profile_repo
         self.title_repo = title_repo
         self.config_repo = config_repo
-        self.discovery_engine = discovery_engine or JobDiscoveryEngine()
+        self.discovery_engine = discovery_engine or AtsDiscoveryEngine(
+            board_repo=BoardRepository(posting_repo.conn),
+            adapters=build_adapters(PoliteHttpClient()),
+        )
 
     def discover_for_profile(
         self,
@@ -59,9 +65,7 @@ class PostingService:
         else:
             active_title = self.title_repo.get_active_title(profile_id)
             if not active_title:
-                raise ValueError(
-                    f"No active generalized job title found for profile {profile_id}."
-                )
+                raise ValueError(f"No active generalized job title found for profile {profile_id}.")
             search_title = active_title.primary_title
 
         config = self.config_repo.get_configuration(profile_id)
@@ -98,7 +102,7 @@ class PostingService:
         """Search the primary title, then every accepted, non-MOCK search term (Module 3 -> 4).
 
         Each query is bounded independently (2-10). Discovery stops early if a query is
-        halted (for example by an unsolved CAPTCHA); the halted result is the last one.
+        halted (for example when the board registry is empty); the halted result is the last one.
         MOCK-generated terms are never searched.
         """
         results = [self.discover_for_profile(profile_id, custom_min, custom_max)]

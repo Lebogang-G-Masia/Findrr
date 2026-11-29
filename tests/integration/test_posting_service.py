@@ -1,14 +1,17 @@
 """Integration tests for PostingService orchestration (Module 4)."""
 
 import pytest
+from ats_fakes import FakeAdapter, posting
 
 from findrr.db.connection import get_connection, init_db
 from findrr.db.repository import (
+    BoardRepository,
     PostingRepository,
     ProfileRepository,
     SearchConfigRepository,
     TitleRepository,
 )
+from findrr.models.board import BoardStatus
 from findrr.models.profile import UserProfile
 from findrr.models.search_config import (
     RemotePreference,
@@ -16,42 +19,40 @@ from findrr.models.search_config import (
     SeniorityLevel,
 )
 from findrr.models.title import GeneralizedTitle
-from findrr.search.engine import JobDiscoveryEngine
+from findrr.search.engine import AtsDiscoveryEngine
 from findrr.services.posting_service import PostingService
 
-MOCK_DISCOVERY_PAGE = """
-<html>
-<body>
-  <a href="https://acme.com/jobs/1">Backend Developer</a>
-  <a href="https://beta.com/jobs/2">Python Engineer</a>
-</body>
-</html>
-"""
-
-
-def fake_fetcher(url: str) -> str:
-    if "google.com" in url:
-        return MOCK_DISCOVERY_PAGE
-    if "jobs/1" in url:
-        return """
-        <html><body>
-          <h1>Backend Developer</h1>
-          <div class="company">Acme Cloud</div>
-          <div class="location">Johannesburg</div>
-          <div class="description">Develop backend microservices with Python, SQL, and Docker.</div>
-          <a href="https://jobs.lever.co/acme/apply">Apply Now</a>
-        </body></html>
-        """
-    if "jobs/2" in url:
-        return """
-        <html><body>
-          <h1>Python Engineer</h1>
-          <div class="company">Beta Systems</div>
-          <div class="location">Remote</div>
-          <div class="description">Looking for Python Engineer proficient in Django and AWS.</div>
-        </body></html>
-        """
-    return ""
+BOARDS = {
+    "acmecloud": [
+        posting(
+            "Software Developer",
+            board="acmecloud",
+            company="Acme Cloud",
+            location="Johannesburg, South Africa",
+            pid="1",
+            description="Develop backend microservices with Python, SQL, and Docker.",
+        )
+    ],
+    "betasys": [
+        posting(
+            "Python Software Developer",
+            board="betasys",
+            company="Beta Systems",
+            location="Remote - South Africa",
+            remote=True,
+            pid="2",
+            description="Looking for a developer proficient in Django and AWS.",
+        ),
+        posting(
+            "Software Developer",
+            board="betasys",
+            company="Beta Systems",
+            location="London",
+            za=False,
+            pid="3",
+        ),
+    ],
+}
 
 
 @pytest.fixture
@@ -65,7 +66,11 @@ def service_fixture(tmp_path):
     config_repo = SearchConfigRepository(conn)
     posting_repo = PostingRepository(conn)
 
-    engine = JobDiscoveryEngine(page_fetcher=fake_fetcher)
+    boards = BoardRepository(conn)
+    boards.add_candidates("greenhouse", list(BOARDS), "test")
+    for name in BOARDS:
+        boards.record_check("greenhouse", name, BoardStatus.ACTIVE, local_postings=1)
+    engine = AtsDiscoveryEngine(boards, {"greenhouse": FakeAdapter(boards=BOARDS)})
     service = PostingService(
         posting_repo=posting_repo,
         profile_repo=profile_repo,
@@ -131,9 +136,10 @@ def test_discover_for_profile_workflow(service_fixture):
     assert metrics.unique_postings_retained == 2
     assert posting_repo.count_postings() == 2
 
-    # Check preferred ATS link was resolved for job 1
+    # Employer-direct ATS link and extracted skills for job 1; London posting excluded
     p1 = next(p for p in postings if p.company == "Acme Cloud")
-    assert p1.direct_apply_url == "https://jobs.lever.co/acme/apply"
+    assert p1.direct_apply_url == "https://job-boards.greenhouse.io/acmecloud/jobs/1"
+    assert p1.status.value == "ACTIVE" and p1.availability_evidence
     assert "python" in p1.requirements_extracted
 
     # 5. Run Discovery Again -> All results are detected as existing DB duplicates

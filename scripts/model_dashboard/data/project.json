@@ -1,9 +1,9 @@
 {
  "rows": [
   {
-   "last_updated": "2026-11-28",
+   "last_updated": "2026-11-29",
    "milestone": "Milestone 2 (Additional Functionality)",
-   "phase": "Milestone 2, Iteration 6 (US-017 done; US-014 blocked on D-005)",
+   "phase": "Milestone 2, Iteration 7 (US-025 ATS job-board discovery)",
    "latest_release": "None",
    "open_decisions": 0
   }

@@ -32,12 +32,12 @@ This matrix maintains explicit bi-directional traceability across all project la
 | **FR-009** | Semantic Similarity Scoring | Mod 3 (Search Terms) | `US-007` | `AC-003` | `tests/unit/test_inference_service.py`, `tests/unit/test_search_term_pipeline.py`, `tests/integration/test_ml_cli.py` | Model 2 (MiniLM) |
 | **FR-010** | Relevance Thresholding (0.70) | Mod 3 (Search Terms) | `US-007` | `AC-003` | `tests/unit/test_inference_service.py`, `tests/unit/test_search_term_pipeline.py` | Model 2 (MiniLM) |
 | **FR-011** | Duplicate Title Rejection (0.88) | Mod 3 (Search Terms) | `US-007` | `AC-003` | `tests/unit/test_inference_service.py`, `tests/unit/test_search_term_pipeline.py` | Model 2 (MiniLM) |
-| **FR-012** | ATS job-board discovery (headful browser where used) | Mod 4 (Find Postings) | `US-008` (superseded), `US-025` | `AC-004` | `tests/unit/test_query_builder.py`, `tests/integration/test_search_cli.py` | N/A |
-| **FR-013** | Extract 2–10 Postings/Title | Mod 4 (Find Postings) | `US-008` | `AC-004` | `tests/unit/test_search_limits.py`, `tests/integration/test_posting_service.py` | N/A |
+| **FR-012** | ATS job-board discovery (headful browser where used) | Mod 4 (Find Postings) | `US-008` (superseded), `US-025` | `AC-004` | `tests/unit/test_ats_adapters.py`, `tests/unit/test_board_registry.py`, `tests/unit/test_commoncrawl.py`, `tests/unit/test_robots_and_http.py`, `tests/integration/test_search_cli.py` | N/A |
+| **FR-013** | Extract 2–10 Postings/Title | Mod 4 (Find Postings) | `US-008`, `US-025` | `AC-004` | `tests/unit/test_search_limits.py`, `tests/integration/test_posting_service.py` | N/A |
 | **FR-014** | Employer Destination Priority | Mod 4 (Find Postings) | `US-009` | `AC-004` | `tests/unit/test_link_resolver.py` | N/A |
 | **FR-015** | Structured Posting Extraction | Mod 4 (Find Postings) | `US-009` | `AC-004` | `tests/unit/test_posting_parser.py` | N/A |
 | **FR-016** | Duplicate Posting Filtering | Mod 4 (Find Postings) | `US-009` | `AC-004` | `tests/unit/test_posting_parser.py`, `tests/unit/test_search_limits.py`, `tests/integration/test_posting_repository.py` | N/A |
-| **FR-017** | No Fabricated Search Results | Mod 4 (Find Postings) | `US-008` | `AC-004` | `tests/unit/test_search_limits.py` | N/A |
+| **FR-017** | No Fabricated Search Results | Mod 4 (Find Postings) | `US-008`, `US-025` | `AC-004` | `tests/unit/test_search_limits.py` | N/A |
 | **FR-018** | Job Requirement Extraction | Mod 5 (App Prep) | `US-010` | `AC-005` | `tests/unit/test_fact_matcher.py`, `tests/integration/test_application_service.py` | N/A |
 | **FR-019** | Profile-to-Job Fact Matching | Mod 5 (App Prep) | `US-010` | `AC-005` | `tests/unit/test_fact_matcher.py`, `tests/unit/test_grounding_validator.py`, `tests/integration/test_application_service.py` | N/A |
 | **FR-020** | Tailored CV Generation | Mod 5 (App Prep) | `US-011`, `US-012` | `AC-005` | `tests/unit/test_document_generator.py`, `tests/unit/test_grounding_validator.py`, `tests/integration/test_application_service.py`, `tests/integration/test_app_cli.py` | Model 3 |
@@ -67,7 +67,7 @@ This matrix maintains explicit bi-directional traceability across all project la
 | **NFR-007** | Network resilience (backoff retry) | Mocked network timeout integration test | `SearchService` retry decorator |
 | **NFR-008** | Cryptographic artifact verification | Tampered artifact test verifying reject | `ArtifactValidator` |
 | **NFR-009** | Zero factual hallucination | Diff validation between CV & verified profile | `DocumentGenerator` validator |
-| **NFR-010** | Modular search provider interface | Unit tests with mock search provider | `SearchProviderInterface` |
+| **NFR-010** | Modular search provider interface | Unit tests with fake ATS adapters (`tests/unit/test_search_limits.py`) | `IJobDiscoveryEngine`, `AtsAdapter` |
 | **NFR-011** | 100% requirements traceability | Audit check linking SRS to test plan | `TraceabilityMatrix` audit script |
 
 ---

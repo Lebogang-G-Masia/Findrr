@@ -8,21 +8,21 @@
 
 | Field | Value |
 |---|---|
-| Last updated | 2026-11-28 |
+| Last updated | 2026-11-29 |
 | Current milestone | Milestone 2 (Additional Functionality) |
-| Current phase | Milestone 2, Iteration 6 (US-017 done; US-014 blocked on D-005) |
-| Current iteration | Milestone 2, Iteration 6 |
-| Current branch | docs/d013-decision-b |
+| Current phase | Milestone 2, Iteration 7 (US-025 ATS job-board discovery) |
+| Current iteration | Milestone 2, Iteration 7 |
+| Current branch | feature/us-025-ats-discovery |
 | Open PR | see "Awaiting merge or approval" |
 | Latest release | None |
 
 ## Current task
 
-The autonomous run is paused: every remaining item is gated on the user (see below). Iteration 6 delivered US-017 (PR #19). US-014 waits for D-005.
+Iteration 7: US-025 implemented on `feature/us-025-ats-discovery`. Discovery reads Greenhouse and Workable job boards through their official APIs, over an autonomous registry built from Common Crawl's index files. Google Search is removed.
 
 ## Awaiting merge or approval
 
-- Awaiting merge: PR #54 (D-013 decision B; ADR 0005 and FR-012 amended). User review: it changes an approved requirement and scraping-compliance controls. US-025 starts after it merges.
+- Awaiting merge: PR for `feature/us-025-ats-discovery` (US-025). User review: it changes scraping-compliance controls (robots.txt handling, one documented robots exception for `data.commoncrawl.org`, rate-limit behaviour) and the availability-evidence rule.
 
 ## Next step
 
@@ -30,11 +30,11 @@ The autonomous run is paused: every remaining item is gated on the user (see bel
 2. US-014 company research, extractive (D-005).
 3. ML-003 dataset spec and notebook 03 rewrite with template-composed targets (D-006); user review before any Kaggle run.
 4. ML-001 quality finding: skills can pull results off-topic ("Software Developer" + "Python, SQL, Git" → postal clerks). Investigate the training data (how O*NET skills are sampled per occupation) and propose a fix; it needs your approval before retraining.
-5. US-025 (ATS job-board discovery, D-002 F2 and D-013 B): Greenhouse and Workable adapters, autonomous board registry, driver clean-up, Google removal. Starts after the D-013 PR merges.
+5. After the US-025 PR merges: build the registry on your machine (`findrr boards refresh`, then `findrr boards verify`; Greenhouse takes about 75 minutes at the provisional 1 request a second, and Workable needs several runs because it rate-limits). `/close-iteration` for Iteration 7.
 
 ## Blockers
 
-- Live discovery stays on Google (CAPTCHA-blocked) until US-025 ships. It starts after the D-013 PR merges.
+- Workable answered HTTP 429 at 1 request a second (2026-11-29); Findrr now stops requests to it for the run. Its registry builds slowly across runs.
 
 ## Bootstrap and approval tracker
 
@@ -97,6 +97,7 @@ See `docs/DECISIONS_PENDING.md`. Count of open items: 0
 
 | Date | Summary | Branch / PR |
 |---|---|---|
+| 2026-11-29 | US-025 implemented (Iteration 7). New: polite HTTP client (RFC 9309 robots matcher, plain user agent, per-host interval, size limit, 429 circuit breaker); Greenhouse (US and EU hosts) and Workable adapters; Common Crawl index-file reader (range requests on `data.commoncrawl.org`); `ats_boards` registry with evidence; `AtsDiscoveryEngine`; `findrr boards refresh/verify/list`. Removed the Google engine and query builder; driver lost `--disable-blink-features=AutomationControlled`, the fake user agent and `--no-sandbox`. Found and recorded: the D-013 spike had used the robots-disallowed Common Crawl index API. Live check (test DB, git-ignored): refresh found 4,253 Greenhouse and 3,860 Workable candidates; 400 Greenhouse boards checked gave 4 ACTIVE boards; `search run` returned real Johannesburg postings with evidence, and 0 for "Data Scientist" with nothing fabricated. All tests pass (1 skip: onnx not installed). | feature/us-025-ats-discovery |
 | 2026-11-29 | D-013 resolved by the owner: option B. Autonomous board registry over Greenhouse and Workable (candidates from Common Crawl, live check before admission, stored evidence, scheduled re-checks); Recruitee dropped; Careerjet to be raised again for Milestone 4 (new US-026). ADR 0005, FR-012, US-025 and architecture §4.1 updated. Docs only. | docs/d013-decision-b |
 | 2026-11-29 | PR #52 (D-002 F2) merged by the user. D-013 spike (owner wants autonomous discovery): read Greenhouse, Lever, Workable, Recruitee, SmartRecruiters, Common Crawl and Wikidata terms; measured coverage from the laptop. Greenhouse: 4,184 boards from Common Crawl, 3,455 live, 50 with South African postings, 258 postings. Workable sample: 3. Wikidata route: 3 of 435 company sites link to these systems. Recruitee needs a token from 2027-02-10. Options and recommendation (B) recorded. Spike data kept out of git. | docs/d013-autonomous-board-registry |
 | 2026-11-28 | D-002 resolved by the owner: F2, ATS adapters only (Greenhouse, Lever, Workable, Recruitee), chosen as the most reliable free option. Wrote ADR 0005 (supersedes ADR 0004 for the discovery source); amended FR-012, NFR-010 and AC-004; US-008 marked superseded; added US-025; updated traceability and architecture §4.1. Raised D-013 (source of the employer list). Docs only; no code changed. | docs/d002-decision-f2 |

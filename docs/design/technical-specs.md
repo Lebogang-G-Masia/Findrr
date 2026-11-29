@@ -153,16 +153,35 @@ class ISearchTermService(ABC):
 
 If either model would run as MOCK, it raises `MockInferenceNotAllowedError` unless `allow_mock` is set. MOCK terms are stored with `is_mock=1` and are never searched. CLI: `findrr terms generate [--allow-mock]` and `findrr terms list`.
 
-### 2.3 Module 4: `JobDiscoveryService`
+### 2.3 Module 4: Job discovery (US-025, ADR 0005, D-013)
+
+Discovery reads employers' own ATS job boards through their official public endpoints. It uses no browser and no search engine.
+
 ```python
-class IJobDiscoveryService(ABC):
-    @abstractmethod
-    def discover_postings(
-        self, search_term: str, location: str, limit: int = 10
-    ) -> List[JobPostingDTO]:
-        """Execute headful Selenium search, resolve employer links, and return postings."""
-        pass
+class IJobDiscoveryEngine(ABC):          # findrr.search.engine (NFR-010)
+    def discover(self, title, target_locations=None, remote_preference=None,
+                 seniority_level=None, search_term_id=None,
+                 min_results=2, max_results=10) -> Tuple[List[JobPostingCreate], DiscoveryMetrics]: ...
+
+class AtsDiscoveryEngine(IJobDiscoveryEngine):
+    def __init__(self, board_repo: BoardRepository, adapters: Dict[str, AtsAdapter]): ...
 ```
+
+| Component | Module | Contract |
+|---|---|---|
+| `PoliteHttpClient` | `findrr.search.http_client` | HTTPS only. Checks robots.txt (RFC 9309, `findrr.search.robots`) before every request and after a redirect. A 4xx robots.txt allows all; a 5xx or unreachable one blocks the host. Plain user agent. Minimum interval per host. Response size limit. After a 429 from a host, sends nothing more to that host in the run (`RateLimited`). One documented robots exception: `data.commoncrawl.org/cc-index/`, whose robots.txt says downloading data is welcome. |
+| `GreenhouseAdapter` | `findrr.search.ats.greenhouse` | `GET boards-api.greenhouse.io/v1/boards/{board}/jobs?content=true`. Candidates come from the US and EU board hosts (`boards`, `job-boards`, `eu.boards`, `eu.job-boards`), and the same API serves both. |
+| `WorkableAdapter` | `findrr.search.ats.workable` | `GET apply.workable.com/api/v1/widget/accounts/{board}?details=true` (the target of the documented `www.workable.com/api/accounts/{board}`). Workable's robots.txt signals `ai-train=no`. |
+| `CommonCrawlIndex` | `findrr.search.commoncrawl` | Latest crawl from `index.commoncrawl.org/collinfo.json` (allowed by robots.txt). Board names from `cluster.idx` and the CDX shards on `data.commoncrawl.org`, read by binary search over byte ranges. The URL-index query API is disallowed by robots.txt and never called. |
+| `BoardRegistryService` | `findrr.services.board_registry_service` | `refresh()` adds CANDIDATE boards. `verify()` checks due boards (one worker per ATS host; SQLite writes on the main thread) and stores the outcome. Rate-limited checks are not stored and stay due. |
+
+- **Registry status** (`BoardStatus`): `CANDIDATE` (not yet checked), `ACTIVE` (South African postings at the last check), `NO_LOCAL_POSTINGS`, `NOT_FOUND` (HTTP 404; never re-checked) and `ERROR` (re-checked next time).
+- **Matching** (`findrr.search.title_match`): a posting matches when every significant word of the searched title appears in the posting title, after lower-casing and plural folding. Synonyms come from Module 3's accepted terms. There is no numeric threshold.
+- **Location** (`findrr.search.location`): only South African postings are considered. Workable uses `countryCode == "ZA"`; Greenhouse matches South African place names in its location and office text. When target locations are set, a posting must name one of them, unless it is remote and the remote preference is REMOTE, HYBRID or ANY.
+- **Availability evidence:** a posting published on the employer's own board is `ACTIVE`, with the evidence "Published as open on the employer's {ATS} job board ({board}), read through its official API at {time}". If Greenhouse's `application_deadline` has passed, the posting is `EXPIRED`.
+- **Limits:** the 2–10 bounds of FR-013 apply. Fewer results are returned as found (FR-017). Each board is fetched at most once per run, and each fetch refreshes the registry evidence.
+- **Untrusted content:** posting HTML becomes plain text (script and style removed), with descriptions capped at 20,000 characters and fields at 500. It is never followed as instructions.
+- **CLI:** `findrr boards refresh [--ats A] [--crawl ID]`, `findrr boards verify [--ats A] [--limit N]`, `findrr boards list`, and `findrr search run` (no `--headless`: there is no browser).
 
 ### 2.4 Module 5: `ApplicationPrepService`
 ```python
@@ -212,6 +231,10 @@ The CLI loads `.env` at startup (`python-dotenv`); real environment variables ta
 |---|---|---|
 | `FINDRR_RELEVANCE_THRESHOLD` | 0.70 | FR-010 |
 | `FINDRR_DEDUP_THRESHOLD` | 0.88 | FR-011 |
+| `FINDRR_HTTP_MIN_INTERVAL` | 1.0 s | US-025: minimum gap between requests to one host |
+| `FINDRR_HTTP_TIMEOUT` | 30 s | US-025: per-request timeout |
+| `FINDRR_BOARD_RECHECK_DAYS` | 7 | US-025: re-check a registered board after this many days |
+| `FINDRR_HTTP_USER_AGENT` | `Findrr/0.1 (job-search client; respects robots.txt)` | US-025: plain client identity, never a browser disguise |
 
 An invalid value (not a number, or outside 0–1) logs an error and falls back to the default.
 

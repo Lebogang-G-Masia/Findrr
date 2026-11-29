@@ -70,6 +70,10 @@ Move an entry here when the user decides. Change its status to Resolved, and add
   - Recruitee is dropped. Lever is added only if a source for its board names appears. SmartRecruiters is added only once keyless use is confirmed.
   - No user input is needed. An optional add or exclude for a board may come later; nothing depends on it.
 - **Recorded in:** this entry; `docs/adr/0005-ats-job-board-discovery.md`; `docs/requirements/srs.md` (FR-012); `docs/requirements/product-backlog.md` (US-025, US-026); `docs/design/software-architecture.md` §4.1. To be implemented in US-025.
+- **Correction 2026-11-29 (found while implementing US-025):**
+  - The spike's Common Crawl lookups used the URL-index query API on `index.commoncrawl.org`, whose robots.txt disallows it. That was about 40 rate-limited requests, and robots.txt should have been checked first.
+  - Findrr uses only the permitted route: the index files on `data.commoncrawl.org`, whose robots.txt says downloading data is welcome. It finds the same boards (1,873 against 1,874 under `boards.greenhouse.io`).
+  - The spike's coverage figures stand. They come from the ATS APIs, which allow these paths.
 
 ### D-002: Job-discovery source conflicts with robots.txt and site terms (BR-004)
 - **Raised:** 2026-11-26, during the pre-Iteration-6 codebase audit

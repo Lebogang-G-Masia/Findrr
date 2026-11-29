@@ -20,6 +20,27 @@
   3. **Both.** A researched seed list plus your own additions, with a `findrr` command to add a board, which the app verifies. Trade-offs: the most coverage; the most work.
 - **Recommendation:** Option 3, starting with option 2's research. It measures F2's real coverage before the adapters are built, and your additions cover employers the research misses. Store the list in a configuration file outside the code, with each entry's ATS, board identifier, and date last verified.
 - **Blocked work:** the employer-list part of US-025. The adapters and the clean-up can proceed without it, tested against mocked responses.
+- **Update 2026-11-29 (owner: discovery must work autonomously, with little or no input from the user).** Options 1 and 3 need the owner's input, so the new candidate is:
+  4. **Autonomous board registry.** Findrr finds boards itself, keeps a board only on evidence (it responds and has South African postings), stores that evidence, and re-checks on a schedule. Candidate boards come from open sources: the Common Crawl URL index (board URLs on the ATS hosts) and Wikidata (South African companies' official websites, then a link from the careers page to an ATS). Guessing board names from company names is ruled out: it gives false matches and amounts to scanning.
+- **Spike 2026-11-29: terms**, read from the providers' own pages:
+  - **Greenhouse:** `GET boards-api.greenhouse.io/v1/boards/{token}/jobs` needs no auth (only the application POST does). "Requests may be rate limited", with no numbers. The docs address the employer's own board. The MSA binds customers; no clause on third-party reading was found. Location is free text. Verdict: silent.
+  - **Lever:** the GET postings API needs no key; the README says published postings "may be scraped by third parties". It gives an ISO `country` field. The terms bar "Lever's direct competitors" from its services; whether a job-search app counts is not stated. Verdict: silent.
+  - **Workable:** `api/accounts/:subdomain` is listed under "Public Endpoints", with no auth and no rate limit stated. Its terms are silent on third parties.
+  - **Recruitee: not usable by Findrr.** From 10 February 2027 the Careers Site API needs an `X-Careers-Sites-Token`, issued per user and company account; calls without it get 401. Its XML feed for job-board partners was not read.
+  - **SmartRecruiters:** the Posting API "supports" API key and OAuth authentication, while its example call has none. Whether a key is required is still not stated.
+  - **Common Crawl:** no commercial-use ban; "Please do not overload the URL index server"; the columnar index is recommended for bulk work. Crawls appear roughly every 4-5 weeks (inferred from crawl IDs).
+  - **Wikidata:** CC0 data. The query service needs a descriptive User-Agent and allows 60 s of processing per minute and 5 parallel queries per IP. Query service v1 may degrade from February 2027, and v2 exists.
+- **Spike 2026-11-29: coverage, measured.** Live calls from the laptop, rate-limited, robots.txt respected for websites. The raw data stays out of git.
+  - **Wikidata route:** 516 South African companies with an official website. Of the 435 sites reached, 3 link to Greenhouse or Workable and 1 to SmartRecruiters. The others that link to any careers system point to Workday, SuccessFactors, PNet, LinkedIn or BambooHR. This route adds almost nothing.
+  - **Common Crawl route, Greenhouse (crawl CC-MAIN-2026-47, every board checked):** 4,184 board names; 3,455 live, holding 139,958 postings. **50 boards have South African postings, 258 postings in total** (location text matched to South African place names; remote roles not counted). Takealot holds 72; the top 10 boards hold 168. Most are tech, media and fintech employers.
+  - **Common Crawl route, Workable (random sample of 300 of 3,443 names):** 122 live; 2 boards with South African postings, 3 postings.
+  - **Lever:** the index holds almost no `jobs.lever.co` pages (1 index block), so it cannot be found this way.
+  - **What this means:** autonomous F2 works technically, but it reaches about 260-300 South African postings at a time, concentrated in tech, media and fintech. For many accepted titles it will return fewer than 2 results (FR-017 records that honestly; it is not padded). Large South African employers mostly use Workday or SuccessFactors, which have no official public jobs API.
+- **Revised options (2026-11-29):**
+  - A. **Autonomous registry over Greenhouse and Workable** (option 4). Drop Recruitee. Add Lever if a discovery source for its boards appears, and SmartRecruiters once keyless use is confirmed. Trade-offs: fully autonomous, free and evidenced; narrow, tech-skewed coverage.
+  - B. **A now, and raise Careerjet (F1) again for Milestone 4** as a new decision. It is the only free source found with broad South African coverage, and it needs the server's fixed IP. Trade-offs: broad coverage later; Careerjet's restrictions apply (no job database of its own, no ML training on its data).
+  - C. **A plus Workday's career-site JSON.** Ruled out: the endpoint that Workday sites call is internal and undocumented, not an official public API (BR-004).
+- **Recommendation (2026-11-29):** B. A gives the autonomy you asked for today with what is permitted. Its measured coverage is too narrow to be Findrr's only source in South Africa, so plan the broad source for Milestone 4 now, rather than discovering the gap later.
 - **Status:** Open
 
 ## Entry template

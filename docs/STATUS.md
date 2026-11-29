@@ -22,7 +22,7 @@ The autonomous run is paused: every remaining item is gated on the user (see bel
 
 ## Awaiting merge or approval
 
-- Awaiting merge: PR for `docs/d013-decision-b` (D-013 decision B; ADR 0005 and FR-012 amended). User review: it changes an approved requirement and scraping-compliance controls. US-025 starts after it merges.
+- Awaiting merge: PR #54 (D-013 decision B; ADR 0005 and FR-012 amended). User review: it changes an approved requirement and scraping-compliance controls. US-025 starts after it merges.
 
 ## Next step
 

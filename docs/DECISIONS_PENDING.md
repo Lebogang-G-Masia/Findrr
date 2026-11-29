@@ -5,9 +5,31 @@
 > Never present an assumption as an approved requirement.
 > Keep the open-item count below equal to the number of entries under "Open decisions", and mirror it in `docs/STATUS.md`.
 
-**Open items: 1**
+**Open items: 0**
 
 ## Open decisions
+
+## Entry template
+
+Copy this block for each new decision. Number entries `D-001`, `D-002`, and so on, and never reuse a number.
+
+```markdown
+### D-NNN: Short title
+- **Raised:** YYYY-MM-DD, during <workflow, iteration or document>
+- **Area:** requirements | architecture | security | UX | ML | process
+- **Ambiguity:** What is unclear or undecided.
+- **Why it matters:** What depends on it, and what a wrong guess would cost.
+- **Options:**
+  1. Option A. Trade-offs.
+  2. Option B. Trade-offs.
+- **Recommendation:** Which option, and why.
+- **Blocked work:** What has been paused until this is decided.
+- **Status:** Open
+```
+
+## Resolved decisions
+
+Move an entry here when the user decides. Change its status to Resolved, and add the decision, the date, and the document updated to reflect it.
 
 ### D-013: Where F2's list of employer job boards comes from
 - **Raised:** 2026-11-28, while recording the D-002 decision (F2)
@@ -41,29 +63,13 @@
   - B. **A now, and raise Careerjet (F1) again for Milestone 4** as a new decision. It is the only free source found with broad South African coverage, and it needs the server's fixed IP. Trade-offs: broad coverage later; Careerjet's restrictions apply (no job database of its own, no ML training on its data).
   - C. **A plus Workday's career-site JSON.** Ruled out: the endpoint that Workday sites call is internal and undocumented, not an official public API (BR-004).
 - **Recommendation (2026-11-29):** B. A gives the autonomy you asked for today with what is permitted. Its measured coverage is too narrow to be Findrr's only source in South Africa, so plan the broad source for Milestone 4 now, rather than discovering the gap later.
-- **Status:** Open
-
-## Entry template
-
-Copy this block for each new decision. Number entries `D-001`, `D-002`, and so on, and never reuse a number.
-
-```markdown
-### D-NNN: Short title
-- **Raised:** YYYY-MM-DD, during <workflow, iteration or document>
-- **Area:** requirements | architecture | security | UX | ML | process
-- **Ambiguity:** What is unclear or undecided.
-- **Why it matters:** What depends on it, and what a wrong guess would cost.
-- **Options:**
-  1. Option A. Trade-offs.
-  2. Option B. Trade-offs.
-- **Recommendation:** Which option, and why.
-- **Blocked work:** What has been paused until this is decided.
-- **Status:** Open
-```
-
-## Resolved decisions
-
-Move an entry here when the user decides. Change its status to Resolved, and add the decision, the date, and the document updated to reflect it.
+- **Status:** Resolved
+- **Decision (2026-11-29, owner):** **Option B.** An autonomous, evidence-backed board registry over Greenhouse and Workable now, and Careerjet raised again as a new decision for Milestone 4.
+  - Candidate boards come from the Common Crawl URL index. The Wikidata route is not adopted: it found 3 boards among 435 company sites.
+  - A board enters the registry only after a live call shows it responds and has South African postings. Each entry keeps its ATS, board name, source, date last checked and posting count. Boards are re-checked on a schedule, and dead ones are dropped. Re-check intervals and request rates are configuration values marked provisional.
+  - Recruitee is dropped. Lever is added only if a source for its board names appears. SmartRecruiters is added only once keyless use is confirmed.
+  - No user input is needed. An optional add or exclude for a board may come later; nothing depends on it.
+- **Recorded in:** this entry; `docs/adr/0005-ats-job-board-discovery.md`; `docs/requirements/srs.md` (FR-012); `docs/requirements/product-backlog.md` (US-025, US-026); `docs/design/software-architecture.md` §4.1. To be implemented in US-025.
 
 ### D-002: Job-discovery source conflicts with robots.txt and site terms (BR-004)
 - **Raised:** 2026-11-26, during the pre-Iteration-6 codebase audit

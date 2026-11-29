@@ -198,8 +198,8 @@ Work items are organized hierarchically:
 
 ### Epic 4 (continued): Compliant Discovery Sources (Module 4)
 - **US-025 (ATS Job-Board Discovery):** As a job seeker, I want postings discovered from employers' own job boards through their official public endpoints so that results are current and discovery runs without CAPTCHAs (`FR-012`, `FR-013`, `FR-014`, `FR-017`, `NFR-010`, `BR-004`, `AC-004`, Must Have). Decided in D-002 (F2); ADR 0005.
-  - [ ] Greenhouse, Lever, Workable and Recruitee adapters behind the search-provider interface, matching postings to accepted titles.
-  - [ ] Employer-board list as configuration (ATS, board identifier, date last verified). *Source of the list blocked on D-013.*
+  - [ ] Greenhouse and Workable adapters behind the search-provider interface, matching postings to accepted titles.
+  - [ ] Autonomous board registry (D-013): candidates from the Common Crawl URL index; a live check before a board is admitted; stored evidence (ATS, board, source crawl, date checked, posting count); scheduled re-checks that drop dead boards; provisional, configurable rates and intervals.
   - [ ] Driver clean-up: remove `--disable-blink-features=AutomationControlled`, the hard-coded user agent and `--no-sandbox`; robots.txt check before fetching any posting page.
   - [ ] Remove Google Search as a discovery source.
   - **Dependencies:** `US-007`, `US-009`.
@@ -222,6 +222,7 @@ Work items are organized hierarchically:
 - **US-020 (Backend API Integration):** Connect desktop and mobile interfaces to the user-supplied backend application server (Must Have).
 - **US-021 (Server-Side Inference Deployment):** Deploy verified model artifacts to the application server and verify live inference (Must Have).
 - **US-022 (Authentication & Security Hardening):** Implement secure user authentication and session management on the supplied server (Must Have).
+- **US-026 (Broad South African Discovery Source):** Raise a new decision on Careerjet's job search API as a second provider once the server has a fixed IP (D-013 option B; Should Have). Before building: read its publisher terms, and plan for its restrictions (no independent job database, no ML training or evaluation on its data, end-user IP and user agent on each request).
 
 ---
 

@@ -4,7 +4,8 @@
 - **Date:** 2026-11-28
 - **Deciders:** Lebogang Masia, Claude Code
 - **Supersedes:** ADR 0004, for the discovery source only. ADR 0004's headful-by-default rule still applies to any browser automation.
-- **Decision record:** D-002 in `docs/DECISIONS_PENDING.md`
+- **Decision record:** D-002 and D-013 in `docs/DECISIONS_PENDING.md`
+- **Amended:** 2026-11-29 by D-013 (autonomous board registry; Recruitee dropped)
 
 ## Context and Problem Statement
 
@@ -24,14 +25,23 @@ The owner requires completely free sources and a target market of South Africa. 
 1. Keep Selenium on Google, with the evasion flags removed.
 2. A web-search API (Google Programmable Search, Vertex AI Search, Tavily, Brave, Marginalia).
 3. Careerjet's publisher API plus ATS adapters (D-002 option F1).
-4. ATS job-board endpoints only, over a curated employer list (D-002 option F2).
+4. ATS job-board endpoints only (D-002 option F2), over boards that Findrr finds and verifies itself (D-013 option B).
 
 ## Decision Outcome
 
 Chosen option: **4, ATS job-board endpoints only**. It is the most reliable option, it is free and keyless, and the endpoints are published for third parties to read.
 
-- Providers: Greenhouse, Lever, Workable and Recruitee public job-board endpoints, each an adapter behind the NFR-010 search-provider interface. SmartRecruiters is excluded until its authentication is confirmed.
-- The employer list is configuration, not code. Where it comes from is D-013.
+- Providers: Greenhouse and Workable public job-board endpoints, each an adapter behind the NFR-010 search-provider interface.
+  - Recruitee is excluded: from 2027-02-10 its Careers Site API needs a token issued in the employer's own account.
+  - Lever is excluded until a source for its board names is found (Common Crawl holds almost none).
+  - SmartRecruiters is excluded until keyless use is confirmed.
+- **Autonomous board registry (D-013).** Findrr finds boards itself, with no input from the user:
+  1. Candidate board names come from the Common Crawl URL index of the ATS hosts, refreshed when a new crawl is published. Guessing names from company names is not allowed.
+  2. A board enters the registry only after a live call shows it responds and has postings located in South Africa.
+  3. Each entry stores its ATS, board name, source crawl, date last checked and posting count, as evidence.
+  4. Boards are re-checked on a schedule. Boards that stop responding, or no longer have South African postings, are dropped.
+  5. Re-check intervals and request rates are configuration values marked provisional (BR-006).
+- Measured coverage on 2026-11-29: Greenhouse had 258 South African postings across 50 of 3,455 live boards, and a Workable sample had 3. The coverage is narrow and skewed to tech, media and fintech, so broad coverage (Careerjet) will be raised again as a new decision for Milestone 4.
 - Discovery no longer uses a browser. Selenium stays headful by default wherever it is still used (for example, a posting page that needs one).
 - In every case: remove the automation-hiding flags, the hard-coded user agent and `--no-sandbox`; check robots.txt before fetching any posting page; identify the client plainly.
 - Search result limits stay as defined in `docs/spec/modules/04-find-postings.md` (FR-013, FR-017). Fewer than 2 results are recorded as found, never padded.
@@ -44,7 +54,8 @@ Chosen option: **4, ATS job-board endpoints only**. It is the most reliable opti
 
 ### Negative Consequences / Trade-offs
 - Coverage is limited to listed employers that use these four systems. Discovery becomes "jobs at these employers", not the whole market.
-- The employer list has to be built, verified and maintained.
+- The registry needs a refresh and re-check job, and depends on Common Crawl continuing to crawl the ATS hosts.
+- Measured South African coverage is about 260-300 postings at a time, so many titles will return fewer than 2 results (recorded as found, per FR-017).
 - One adapter per ATS, and each ATS can change its endpoint.
 
 ## Pros and Cons of the Options
@@ -63,4 +74,4 @@ Chosen option: **4, ATS job-board endpoints only**. It is the most reliable opti
 
 ### Option 4: ATS only
 - Good, because it is the most reliable, compliant and free option, and works today.
-- Bad, because coverage depends on the employer list.
+- Bad, because coverage depends on which employers use these systems, and that coverage is narrow in South Africa.

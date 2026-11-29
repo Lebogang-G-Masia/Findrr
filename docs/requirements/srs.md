@@ -89,7 +89,7 @@ Findrr interacts with the following external actors and boundary systems:
 - **FR-011:** The system shall detect and filter out exact and near-duplicate job titles using string normalization and bi-encoder embedding similarity (provisional threshold: 0.88).
 
 ### Module 4: Job Posting Discovery & Scraping
-- **FR-012:** The system shall discover postings through official public ATS job-board endpoints (Greenhouse, Lever, Workable, Recruitee) for a configured list of employers, behind the search-provider interface (NFR-010). Any browser automation shall run headful by default. *(Amended 2026-11-28 by D-002 / ADR 0005; previously: automated search queries using Selenium WebDriver.)*
+- **FR-012:** The system shall discover postings through official public ATS job-board endpoints (Greenhouse, Workable) behind the search-provider interface (NFR-010), over a board registry that the system builds and re-verifies itself, keeping only boards with evidence of South African postings. Any browser automation shall run headful by default. *(Amended 2026-11-28 by D-002 and 2026-11-29 by D-013 / ADR 0005; previously: automated search queries using Selenium WebDriver.)*
 - **FR-013:** The system shall extract between 2 and 10 job search results per accepted job title.
 - **FR-014:** The system shall resolve and prioritize employer-authorized application destinations (career portals, ATS) over third-party aggregators.
 - **FR-015:** The system shall extract structured posting fields: Job Title, Company Name, Location, Description, Required Qualifications, Application URL, and Posting Date.

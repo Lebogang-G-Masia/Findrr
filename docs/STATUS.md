@@ -12,7 +12,7 @@
 | Current milestone | Milestone 2 (Additional Functionality) |
 | Current phase | Milestone 2, Iteration 6 (US-017 done; US-014 blocked on D-005) |
 | Current iteration | Milestone 2, Iteration 6 |
-| Current branch | docs/d013-autonomous-board-registry |
+| Current branch | docs/d013-decision-b |
 | Open PR | see "Awaiting merge or approval" |
 | Latest release | None |
 
@@ -22,7 +22,7 @@ The autonomous run is paused: every remaining item is gated on the user (see bel
 
 ## Awaiting merge or approval
 
-- Decide D-013 (where F2's boards come from; you asked for autonomous discovery). Spike measured about 260-300 South African postings reachable autonomously (Greenhouse 258 over 50 boards). Recommended: option B, an autonomous registry over Greenhouse and Workable now, and Careerjet raised again for Milestone 4. Recruitee drops out (token required from 2027-02-10).
+- Awaiting merge: PR for `docs/d013-decision-b` (D-013 decision B; ADR 0005 and FR-012 amended). User review: it changes an approved requirement and scraping-compliance controls. US-025 starts after it merges.
 
 ## Next step
 
@@ -30,11 +30,11 @@ The autonomous run is paused: every remaining item is gated on the user (see bel
 2. US-014 company research, extractive (D-005).
 3. ML-003 dataset spec and notebook 03 rewrite with template-composed targets (D-006); user review before any Kaggle run.
 4. ML-001 quality finding: skills can pull results off-topic ("Software Developer" + "Python, SQL, Git" → postal clerks). Investigate the training data (how O*NET skills are sampled per occupation) and propose a fix; it needs your approval before retraining.
-5. US-025 (ATS job-board discovery, D-002 F2): adapters, driver clean-up, Google removal. The board source waits for D-013.
+5. US-025 (ATS job-board discovery, D-002 F2 and D-013 B): Greenhouse and Workable adapters, autonomous board registry, driver clean-up, Google removal. Starts after the D-013 PR merges.
 
 ## Blockers
 
-- Live discovery stays on Google (CAPTCHA-blocked) until US-025 ships. Its board source waits for D-013.
+- Live discovery stays on Google (CAPTCHA-blocked) until US-025 ships. It starts after the D-013 PR merges.
 
 ## Bootstrap and approval tracker
 
@@ -91,12 +91,13 @@ Mark an item verified only after the check has actually been run.
 
 ## Open decisions
 
-See `docs/DECISIONS_PENDING.md`. Count of open items: 1
+See `docs/DECISIONS_PENDING.md`. Count of open items: 0
 
 ## Session log (newest first)
 
 | Date | Summary | Branch / PR |
 |---|---|---|
+| 2026-11-29 | D-013 resolved by the owner: option B. Autonomous board registry over Greenhouse and Workable (candidates from Common Crawl, live check before admission, stored evidence, scheduled re-checks); Recruitee dropped; Careerjet to be raised again for Milestone 4 (new US-026). ADR 0005, FR-012, US-025 and architecture §4.1 updated. Docs only. | docs/d013-decision-b |
 | 2026-11-29 | PR #52 (D-002 F2) merged by the user. D-013 spike (owner wants autonomous discovery): read Greenhouse, Lever, Workable, Recruitee, SmartRecruiters, Common Crawl and Wikidata terms; measured coverage from the laptop. Greenhouse: 4,184 boards from Common Crawl, 3,455 live, 50 with South African postings, 258 postings. Workable sample: 3. Wikidata route: 3 of 435 company sites link to these systems. Recruitee needs a token from 2027-02-10. Options and recommendation (B) recorded. Spike data kept out of git. | docs/d013-autonomous-board-registry |
 | 2026-11-28 | D-002 resolved by the owner: F2, ATS adapters only (Greenhouse, Lever, Workable, Recruitee), chosen as the most reliable free option. Wrote ADR 0005 (supersedes ADR 0004 for the discovery source); amended FR-012, NFR-010 and AC-004; US-008 marked superseded; added US-025; updated traceability and architecture §4.1. Raised D-013 (source of the employer list). Docs only; no code changed. | docs/d002-decision-f2 |
 | 2026-11-28 | PR #50 (Claude Code migration) merged by the user (`58cf3a5`); verified with `gh pr view`. Skills now load from `.claude/skills/`; the merge policy is `.claude/skills/open-pr/SKILL.md` §3. | docs/record-pr-50-merge |

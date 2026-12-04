@@ -1,9 +1,9 @@
 {
  "rows": [
   {
-   "last_updated": "2026-11-29",
+   "last_updated": "2026-12-04",
    "milestone": "Milestone 2 (Additional Functionality)",
-   "phase": "Milestone 2, Iteration 7 (US-025 ATS job-board discovery)",
+   "phase": "Milestone 2, Iteration 8 (parallel: US-012, US-014, ML-003 notebook, ML-001 skills fix)",
    "latest_release": "None",
    "open_decisions": 0
   }

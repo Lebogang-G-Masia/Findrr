@@ -5,12 +5,12 @@ description: "Use only for Findrr bootstrap gate 1 (GitHub repository, branch pr
 
 # GitHub Repository & Project Initialization
 
-Establish the foundational project environment, private GitHub repository, repository protections, and initial directory structures for Findrr.
+Establish the foundational project environment, public GitHub repository, repository protections, and initial directory structures for Findrr.
 
 ## When to Use
 
 * At the very beginning of the project before any implementation work starts.
-* When setting up the private GitHub repository and configuring branch protections.
+* When setting up the public GitHub repository and configuring branch protections.
 * When establishing initial repository layouts, documentation structures, and development environments.
 * When auditing or verifying tool access, hardware/OS constraints, and model training/inference environments.
 
@@ -21,7 +21,7 @@ Establish the foundational project environment, private GitHub repository, repos
 Execute and verify the following initialization steps:
 
 1. **Verify Tooling Access:** Verify access to required development tools and connected services. Explicitly verify that the Penpot MCP is connected and usable (create or read a test file), and record the result in `docs/STATUS.md` under "Penpot MCP access works". If it is unavailable, report it and ask the user; UI design cannot start without it.
-2. **Create Private Repository:** Create a private GitHub repository for Findrr.
+2. **Create the Repository:** Create a public GitHub repository for Findrr. Everything committed is published, so the hard rules in `AGENTS.md` on personal data, secrets and artifacts apply from the first commit.
 3. **Establish Repository Structure:** Set up the initial codebase directory layout. Include `.github/pull_request_template.md` (it ships with the project files; commit it and check that its content matches the template in the `pull-request` skill).
 4. **Create Documentation Skeleton:** Using `docs/process/documentation-map.md` as the reference, create the placeholder files for every document listed in that table, at exactly the paths it gives (do not invent other locations; skip the archived master prompt, which already exists). Record which files were created in `docs/STATUS.md`.
 5. **Initialize Development Environment:** Set up local runtimes, package managers, and configuration templates (`.env.example`).

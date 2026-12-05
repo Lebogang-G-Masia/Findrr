@@ -13,7 +13,7 @@ Authorised by the user in chat on 2026-11-26 ("run autonomously to finish the de
 - Merging your own PRs under the merge policy in `open-pr` §3 (authorised 2026-11-26).
 - Working on independent backlog items while a PR awaits merge.
 
-It does **not** cover anything the user must do or approve. See Section 2.
+It does **not** cover anything the user must do or approve. See Section 1.
 
 ---
 

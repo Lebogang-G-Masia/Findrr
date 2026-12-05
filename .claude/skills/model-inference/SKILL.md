@@ -80,7 +80,6 @@ Treat model artifacts as application dependencies, and as untrusted external inp
 * Before loading any model into memory, verify that all required files exist at the configured `artifact_location`.
 * Validate file checksums against the registry's `integrity` hashes. Reject unverified, arbitrary, or corrupted files.
 * Verify compatibility with current runtime dependencies and hardware.
-* Where practical, maintain checksums or equivalent integrity information.
 * Document artifact sources, versions, and configurations.
 * Take appropriate precautions when downloading, transferring, and loading externally sourced model artifacts (verify the source and checksum before placing files in the model storage location).
 * Prefer safe serialization formats (e.g., `safetensors`, ONNX) or restrict deserialization mechanisms to prevent arbitrary code execution.

@@ -30,9 +30,9 @@ The authoritative specification is `docs/spec/modules/04-find-postings.md`. It h
 
 ## 2. Module 4: Job Discovery Architecture
 
-* **Query Construction:** Combine accepted job search terms (from Generate Key Search Terms) with user profile information and employment preferences. Google search is the initial search approach.
+* **Discovery Source:** Postings come from the official Greenhouse and Workable job-board APIs, over the verified board registry (ADR 0005; `findrr boards refresh` / `verify`). Match accepted job search terms (from Generate Key Search Terms) against them using the user's location and work-arrangement preferences.
 * **Extensible Architecture:** Design the search mechanism so it can be extended or replaced. Respect website terms, access restrictions, and robots/auth limits—never bypass CAPTCHAs or authentication controls; prefer official APIs or authorized access mechanisms where suitable.
-* **Search Result Limits:** The limits (minimum, maximum, default, configurability) are defined only in the "Search Result Limits" section of `docs/spec/modules/04-find-postings.md`. Do not restate or hard-code them elsewhere; read them from configuration validated against that rule. **Never fabricate results to satisfy a minimum.** Record actual counts and distinguish between: search-engine results retrieved, job postings successfully extracted, and unique postings retained.
+* **Search Result Limits:** The limits (minimum, maximum, default, configurability) are defined only in the "Search Result Limits" section of `docs/spec/modules/04-find-postings.md`. Do not restate or hard-code them elsewhere; read them from configuration validated against that rule. **Never fabricate results to satisfy a minimum.** Record actual counts and distinguish between: results retrieved, job postings successfully extracted, and unique postings retained.
 
 ---
 
